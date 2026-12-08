@@ -25,6 +25,7 @@ def choose_language(question: str) -> str:
     # Heuristic: Vietnamese diacritics -> Vietnamese Wikipedia; otherwise English.
     return "vi" if re.search(r"[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]", question.lower()) else "en"
 
+
 def search_wikipedia(question: str, lang: str, limit: int = 5):
     params = {
         "action": "query",
@@ -33,21 +34,22 @@ def search_wikipedia(question: str, lang: str, limit: int = 5):
         "srlimit": limit,
         "format": "json"
     }
-    response = requests.get(
-    WIKI_API.format(lang=lang),
-    params=params,
-    headers=HEADERS,
-    timeout=30
-)
-    response.raise_for_status()
-    return [item["title"] for item in response.json().get("query", {}).get("search", [])]
 
-response = requests.get(
-    WIKI_API.format(lang=lang),
-    params=params,
-    headers=HEADERS,
-    timeout=30
-)
+    response = requests.get(
+        WIKI_API.format(lang=lang),
+        params=params,
+        headers=HEADERS,
+        timeout=30
+    )
+    response.raise_for_status()
+
+    return [
+        item["title"]
+        for item in response.json().get("query", {}).get("search", [])
+    ]
+
+
+def get_page_extract(title: str, lang: str):
     params = {
         "action": "query",
         "prop": "extracts",
@@ -56,16 +58,20 @@ response = requests.get(
         "titles": title,
         "format": "json"
     }
+
     response = requests.get(
-    WIKI_API.format(lang=lang),
-    params=params,
-    headers=HEADERS,
-    timeout=30
-)
+        WIKI_API.format(lang=lang),
+        params=params,
+        headers=HEADERS,
+        timeout=30
+    )
     response.raise_for_status()
+
     pages = response.json().get("query", {}).get("pages", {})
+
     for page in pages.values():
         return page.get("extract", "")
+
     return ""
 
 def answer_question(question):
