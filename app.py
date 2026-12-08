@@ -2,7 +2,10 @@ import re
 import requests
 import gradio as gr
 from transformers import pipeline
-
+HEADERS = {
+    "User-Agent": "QuestionAnsweringStudentProject/1.0 (Educational project)",
+    "Accept": "application/json"
+}
 MODEL_NAME = "mrm8488/bert-multi-cased-finetuned-xquadv1"
 WIKI_API = "https://{lang}.wikipedia.org/w/api.php"
 
@@ -30,11 +33,21 @@ def search_wikipedia(question: str, lang: str, limit: int = 5):
         "srlimit": limit,
         "format": "json"
     }
-    response = requests.get(WIKI_API.format(lang=lang), params=params, timeout=20)
+    response = requests.get(
+    WIKI_API.format(lang=lang),
+    params=params,
+    headers=HEADERS,
+    timeout=30
+)
     response.raise_for_status()
     return [item["title"] for item in response.json().get("query", {}).get("search", [])]
 
-def get_page_extract(title: str, lang: str):
+response = requests.get(
+    WIKI_API.format(lang=lang),
+    params=params,
+    headers=HEADERS,
+    timeout=30
+)
     params = {
         "action": "query",
         "prop": "extracts",
@@ -43,7 +56,12 @@ def get_page_extract(title: str, lang: str):
         "titles": title,
         "format": "json"
     }
-    response = requests.get(WIKI_API.format(lang=lang), params=params, timeout=20)
+    response = requests.get(
+    WIKI_API.format(lang=lang),
+    params=params,
+    headers=HEADERS,
+    timeout=30
+)
     response.raise_for_status()
     pages = response.json().get("query", {}).get("pages", {})
     for page in pages.values():
